@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Firemacs (Terminal)
+GenericName=Text Editor
+Comment=Open Firemacs (emacs -nw) in a terminal, asking for the file/dir to open
+Exec=kitty -e /home/msantana/dotfiles/scripts/firemacs-open.sh
+Icon=/home/msantana/.local/share/icons/firemacs.svg
+Terminal=false
+Categories=Utility;TextEditor;
+StartupNotify=true
+Keywords=emacs;firemacs;terminal;editor;

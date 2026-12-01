@@ -119,7 +119,7 @@ fi
 export NVM_DIR="$HOME/.nvm"
 [ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"  # This loads nvm
 [ -s "$NVM_DIR/bash_completion" ] && \. "$NVM_DIR/bash_completion"  # This loads nvm bash_completion
-eval "$(~/.local/bin/mise activate)"
+eval "$(~/.local/bin/mise activate bash)"
 
 # Podman rootless socket (set by popOs_podman_setup.sh)
 export DOCKER_HOST="unix:///run/user/1000/podman/podman.sock"
@@ -132,6 +132,10 @@ alias ll="eza -lah --icons --git"
 alias tree="eza --tree --icons"
 
 alias cat="bat"
+
+# Firemacs (Firebat config) in the terminal, real GNU Emacs (not neomacs).
+# Args are appended, so `firemacs somefile.org` opens that file.
+alias firemacs='emacs -nw --init-directory "$HOME/.emacs.d.firemacs"'
 
 # fastfetch on start
 fastfetch
@@ -155,3 +159,4 @@ export PATH="$PATH:/home/msantana/.lmstudio/bin"
 # Added by Antigravity CLI installer
 export PATH="/home/msantana/.local/bin:$PATH"
 . "$HOME/.cargo/env"
+export PATH="$PATH:$HOME/development/flutter/bin"

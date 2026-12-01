@@ -39,6 +39,10 @@ export EDITOR='nvim'
 alias ls="eza --icons --group-directories-first"
 alias ll="eza -lah --icons --git"
 alias cat="bat"
+
+# Firemacs (Firebat config) in the terminal, real GNU Emacs (not neomacs).
+# Args are appended, so `firemacs somefile.org` opens that file.
+alias firemacs='emacs -nw --init-directory "$HOME/.emacs.d.firemacs"'
 # # 1. Oh My Zsh Core
 # export ZSH="$HOME/.oh-my-zsh"
 # ZSH_THEME="robbyrussell"
@@ -338,3 +342,4 @@ alias cat="bat"
 # # path
 # export PATH="$HOME/.local/bin:$PATH"
 # eval "$(~/.local/bin/mise activate)"
+export PATH="$HOME/flutter/bin:$PATH"
