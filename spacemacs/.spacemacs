@@ -631,15 +631,15 @@ before packages are loaded."
           (gptel-make-ollama "Ollama"
             :host "localhost:11434"
             :stream t
-            :models '(qwen2.5-coder:14b))
-          gptel-model 'qwen2.5-coder:14b))
+            :models '(qwen2.5-coder:3b))
+          gptel-model 'qwen2.5-coder:3b))
 
   (with-eval-after-load 'ellama
     (require 'llm-ollama)
     (setopt ellama-provider
             (make-llm-ollama
-             :chat-model "qwen2.5-coder:14b"
-             :embedding-model "qwen2.5-coder:14b")))
+             :chat-model "qwen2.5-coder:3b"
+             :embedding-model "qwen2.5-coder:3b")))
 
   ;; LSP completion/documentation defaults
   (setq lsp-enable-snippet t
