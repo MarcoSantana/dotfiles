@@ -1,0 +1,137 @@
+#+title: Writing machine — firemacs zen prose
+#+filetags: :firemacs:escritura:zen:
+
+* Overview
+
+This is a distraction-free writing setup for personal essays, catechism tales,
+the adult catechism notes and the Orthodox glossary. It is a small module
+(~writing.el~) loaded by firemacs next to ~org.el~ and ~grove.el~.
+
+The centerpiece is =SPC z z=: a buffer-local zen mode that centers the text,
+hides the mode line, shows word count and session time in the header line, and
+turns on proportional/serif prose faces. It works in terminal Emacs, GUI Emacs
+and neomacs.
+
+* Workspace
+
+#+begin_example
+/extra/Dropbox/Documents/escritos/
+├── index.org
+├── ensayos/index.org
+├── cuentos-catecismo/index.org
+├── catecismo-adultos/index.org
+└── glosario/index.org
+#+end_example
+
+Files under that directory automatically enable zen mode when opened as Org.
+Reference sources are linked from =index.org= and are *not* edited here:
+
+- the existing glossary at =/extra/Dropbox/Notes/20250911150808-glosario_ortodoxo.org=
+- =catecismoAntioquia.txt= (bibliography only, never converted)
+
+*Catecismo adultos*: Org is boss. Mirror at
+=escritos/catecismo-adultos/org/= (15 files, 609 questions) is the writing
+source. The Typst project =/extra/Dropbox/Documents/catecismo_adultos/= is
+edited manually by the user; no Org→Typst conversion.
+
+*Catechism workflow, short version*:
+
+1. =writing-emacs --terminal= (or =--gui=).
+2. =SPC z w= opens =escritos/index.org=; open =catecismo-adultos/index.org=.
+3. Open =org/index.org=, then pick a module, e.g. =01_instrucción.org=.
+4. Zen mode turns on by itself. Edit the Org text. =SPC t i= fixes spelling.
+5. When a section is ready, you move the text into your Typst files yourself.
+   Nothing writes to Typst automatically.
+
+* Environments
+
+** Terminal / kitty
+
+Emacs in a terminal cannot change font families through faces — kitty owns the
+font. Use the launcher to get a serif window:
+
+#+begin_src sh
+writing-emacs --terminal
+#+end_src
+
+That opens a kitty window with =font_family=Noto Serif= and the writing index
+through the =firemacs= emacsclient daemon. The zen margins and stats are
+controlled inside Emacs; the serif look comes from kitty.
+
+** GUI Emacs
+
+#+begin_src sh
+writing-emacs --gui
+#+end_src
+
+In a graphical frame the =variable-pitch= face uses =Noto Serif=, so prose
+renders proportionally without any kitty override. Dark theme stays.
+
+** Neomacs
+
+#+begin_src sh
+writing-emacs --neomacs
+#+end_src
+
+Neomacs shares the firemacs config but does not provide =writeroom-mode= or
+=mixed-pitch=. The zen mode here is implemented with built-ins
+(=set-window-margins=, =count-words=, =recenter=, faces), so it works in neomacs
+too. Markdown export uses built-in =ox-md=.
+
+* Keybindings (=SPC z=)
+
+| Key       | Command                       | Effect                                  |
+|-----------+-------------------------------|-----------------------------------------|
+| =SPC z z= | =my/writing-zen-mode=         | Toggle centered, quiet writing          |
+| =SPC z c= | =my/writing-typewriter-scroll-mode= | Keep the typed line vertically centered |
+| =SPC z s= | =my/writing-session-toggle=   | Start or stop the session timer         |
+| =SPC z w= | =my/writing-open-workspace=   | Open =escritos/index.org=               |
+| =SPC z h= | =my/writing-manual=           | Open this manual, read-only             |
+| =SPC z -= | =my/writing-narrow=           | Narrow the text column by 2 chars       |
+| =SPC z += | =my/writing-widen=            | Widen the text column by 2 chars        |
+| =SPC z e m= | =my/org-export-md=          | Export current Org file to =.md=        |
+
+Other useful keys already present: =SPC t i= (interactive spellcheck),
+=SPC t b= (whole-buffer spellcheck), =SPC t L= (Spanish/English),
+=SPC f r= (recent files), =SPC n c= (Org capture).
+
+* Comfort
+
+No light theme. Dark Firebat theme stays everywhere. GUI Emacs sets
+=variable-pitch= to Noto Serif for prose; terminal uses the kitty launcher.
+
+Zen mode sets the text area to =my/writing-width= (82 columns by default),
+recomputes margins when the window changes, hides the mode line and line
+numbers, and puts "Words: N · Session: M:SS" in the header line. =SPC z s=
+starts the timer; =SPC z += / =SPC z -= adjust the column width.
+
+* Export workflow
+
+Write in Org. Only export target is Markdown:
+
+- =SPC z e m= writes a sibling =.md= file with the built-in =ox-md= exporter.
+
+No Org→Typst export. Typst sources are edited manually by the user; the catecismo
+adultos Typst project in =/extra/Dropbox/Documents/catecismo_adultos/= stays
+outside this pipeline. Mirror Org files in =escritos/catecismo-adultos/org/=
+carry reference links to their Typst counterparts for orientation only.
+
+* Suggested session
+
+1. =writing-emacs --terminal= (or =--gui= / =--neomacs=).
+2. =SPC z s= to start the timer.
+3. Pick a project from =index.org=; zen mode turns on automatically.
+4. =SPC t i= to fix misspellings as you go (or =SPC t b= for a full pass).
+5. =SPC z e m= when a Markdown copy is needed; Typst stays manual.
+
+* Gotchas
+
+- Terminal font: only kitty can choose the serif family; =variable-pitch= in
+  =-nw= changes height at most. Use the launcher or set kitty's font yourself.
+- Neomacs: margins, recentering, faces and word count work; =ox-md= and Pandoc
+  export work; there is no =writeroom-mode= or =mixed-pitch=.
+- Zen mode is buffer-local and restores the mode line, header line and window
+  margins when disabled.
+- The session timer is global to the Emacs session, not per file.
+- The writing manual is opened read-only on purpose; edit the repo copy at
+  =~/dotfiles/firemacs/.emacs.d.firemacs/WRITING.org=.

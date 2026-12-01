@@ -1,0 +1,230 @@
+#+title: Grove — Obsidian-style Org + Markdown notes in firemacs
+#+filetags: :firemacs:notes:obsidian:org:
+
+* Overview
+
+Grove is a 2026 Emacs package that gives an Obsidian-like note workspace inside
+firemacs. It reads ~.org~ and ~.md~ notes from the *same vault*, uses the same
+~[[wikilink]]~ syntax in both formats, and computes backlinks with ripgrep.
+There is no SQLite database, no org-roam requirement, and no conversion step:
+your existing mixed Obsidian vault works as-is.
+
+This manual is the companion to the ~grove.el~ module in the firemacs config.
+Open it any time with =SPC n G h= (or =M-x my/grove-manual=).
+
+* Setup summary
+
+| Item            | Value                                                     |
+|-----------------+-----------------------------------------------------------|
+| Package         | =grove= (MELPA, installed in ~~/.emacs.d.firemacs/elpa/~)   |
+| Module          | ~firemacs/.emacs.d.firemacs/grove.el~                      |
+| Vault           | =/extra/Dropbox/Notes= (same folder as =~/Notes=)           |
+| New note format | Org (~#+title:~ header), =grove-default-format 'org=        |
+| Inbox           | =inbox/= inside the vault (created on first capture)       |
+| Daily notes     | =journal/= inside the vault, =YYYY-MM-DD.org=, from ~Templates/diario.org~ |
+| Extensions      | =org= and =md= (both indexed, existing files never rewritten) |
+| Search backend  | Consult + ripgrep (auto-detected)                          |
+| Graph view      | Needs Graphviz ~dot~ (not installed here)                   |
+
+Grove cannot use the =~/Notes= symlink here: firemacs sets
+~find-file-visit-truename~ to =t=, so buffers visit the real
+=/extra/Dropbox/Notes= path. That real path is what =grove-directory~ holds.
+
+* Quick start
+
+1. =SPC n G v= (or =C-c v v=) opens the Grove workspace: a file-tree sidebar
+   plus the note editing area.
+2. Navigate the tree with =n=/=p= (previews the note), =RET= to open a note or
+   toggle a directory, =TAB= to expand/collapse, =g= to refresh, =q= to close
+   the sidebar.
+3. =SPC n G q= (or =C-c v q=) closes the workspace and restores your layout.
+
+Opening any ~.org~ or ~.md~ file inside the vault automatically enables
+~grove-mode~ (shown as =Grove= in the mode line); that is what activates
+wikilink highlighting and =C-c C-l= in the buffer.
+
+* Keybindings
+
+** Grove prefix (=SPC n G=)
+
+| Key         | Command                     | What it does                                   |
+|-------------+-----------------------------|------------------------------------------------|
+| =SPC n G h= | =my/grove-manual=           | Open this manual (read-only; =q= to close)     |
+| =SPC n G v= | =grove-open=                | Open the workspace / file tree                 |
+| =SPC n G q= | =grove-close=               | Close workspace, restore layout                |
+| =SPC n G n= | =grove-capture=             | Quick-capture a new note into =inbox/=         |
+| =SPC n G f= | =grove-find=                | Find/open a note by title (completion)         |
+| =SPC n G s= | =grove-search=              | Full-text search via Consult + ripgrep         |
+| =SPC n G t= | =grove-search-tag=          | Search ~:tag:~ and ~#hashtag~ tags              |
+| =SPC n G d= | =my/grove-daily=            | Create/open Org daily note from =diario.org=   |
+| =SPC n G b= | =grove-backlinks=           | Show backlinks panel for current note          |
+| =SPC n G l= | =grove-link-insert=         | Insert a ~[[wikilink]]~                         |
+| =SPC n G i= | =grove-inbox-review=        | Triage untagged notes                          |
+| =SPC n G g= | =grove-graph=               | Graph view (needs Graphviz ~dot~)               |
+| =SPC n G p= | =grove-switch-profile=      | Switch vault profile (none configured yet)     |
+
+Every command above is also available through the package's own =C-c v= map
+with the letter from the table (e.g. =C-c v n= = capture, =C-c v b= =
+backlinks). Use whichever prefix you prefer; =SPC n G= has which-key labels.
+
+** Related firemacs bindings
+
+| Key        | Command             | What it does                                  |
+|------------+---------------------|-----------------------------------------------|
+| =SPC n c=  | =org-capture=       | Org capture into =/extra/Dropbox/Documents/org/notes.org= (separate from Grove) |
+| =SPC n a=  | =org-agenda=        | Org agenda                                    |
+| =SPC n l=  | =org-store-link=    | Store an Org link                             |
+| =SPC n T …=| org table helpers   | Edit/apply formulas, align, insert/delete rows and columns, sort, transpose, coordinates |
+| =C-c C-l=  | =grove-link-insert= | Inside vault notes only: inserts a wikilink (overrides =org-insert-link= there) |
+| =SPC t f=  | =my/prose-wrap-toggle= | Toggle auto-fill and the fill-column ruler  |
+
+* Workflows
+
+** Capture a note
+
+1. =SPC n G n= opens an empty =*grove-capture*= buffer.
+2. Type freely. The *first line becomes the title*; everything below is the
+   body. No prompts or templates.
+3. =C-c C-c= saves it to =inbox/<slug>.org= with a =#+title:= header;
+   =C-c C-k= discards.
+4. Filenames are lowercased, spaces become dashes, and non-ASCII characters are
+   stripped (e.g. "Café Notes" → =caf-notes.org=). The title itself is kept
+   intact in the header.
+
+Because =grove-default-format= is =org=, captured notes are Org files. Existing
+Markdown notes in the vault are always read as Markdown and are never
+rewritten.
+
+** Link notes together
+
+- Inside any vault note, =SPC n G l= (or =C-c C-l=) inserts a wikilink such as
+  =[[Project Alpha]]=. Grove uses the same syntax in ~.org~ and ~.md~ files.
+- Following a wikilink (click it, or use the normal org/markdown follow
+  command) opens the matching note. Grove resolves titles from:
+  - Org: =#+title:=, otherwise the filename.
+  - Markdown: YAML ~title:~, otherwise the first =#= heading, otherwise the
+    filename.
+- A wikilink to a title that does not exist yet offers to create the note in
+  the default format (Org).
+- Standard Org protocol links such as ~[[id:...]]~, ~[[https:...]]~, and
+  ~[[file:...]]~ are recognized as normal Org links and are *not* treated as
+  Grove wikilinks. Grove has no alias support; link by the target's title.
+
+** Backlinks and jumping around
+
+- =SPC n G b= opens the backlink panel for the current note. Follow an entry
+  with the usual link-follow command; =SPC n G v= keeps the workspace handy.
+- =SPC n G f= lists all note titles for quick navigation.
+- After following links you can return with your normal jump-back command
+  (Evil =C-o= / =C-i= jump ring is configured in firemacs).
+
+** Daily notes
+
+- =SPC n G d= runs =my/grove-daily=, which *always* uses Org:
+  =journal/YYYY-MM-DD.org=. It does not reuse an existing =.md= note with the
+  same date.
+- If the =.org= file already exists, it is simply opened and never overwritten.
+- A new note is created from ~Templates/diario.org~. The template's ={{date}}=
+  is replaced with =YYYY-MM-DD= and ={{day}}= with the Spanish weekday name
+  (e.g. =viernes=), so headings like =** 2026-11-20 [viernes]= are ready to use.
+- Sections come from your template: gratitude, morning review, tasks, work,
+  notes, =#til=, and nightly review. There is no network call, so the Obsidian
+  template's =tp.web.daily_quote()= is not used.
+- The folder name =journal/= and the =YYYY-MM-DD= filename still match your
+  Obsidian daily-notes setting; only the format is Org. To see these notes in
+  Obsidian you need an Obsidian plugin that renders =.org= files.
+
+** Search and tags
+
+- =SPC n G s= searches note contents with Consult + ripgrep, scoped to the
+  vault and to ~.org~ / ~.md~ files, with live preview.
+- =SPC n G t= searches tags. Grove understands both Org tags
+  (=#+filetags: :work:reading:= and inline =:tag:= / =#hashtag=) and Obsidian
+  front matter (~tags: [a, b]~ or a ~- tag~ list) plus inline =#hashtag=.
+- Tag search works across formats: an Org =:reading:= tag and a Markdown
+  ~#reading~ are the same tag to Grove.
+
+** Inbox triage
+
+- =SPC n G i= lists notes with no tags. Use =n=/=p= to move, =RET= to visit a
+  note, add tags or links, then =g= to refresh the list. Tagged notes drop off.
+
+** Graph view
+
+- =SPC n G g= renders the wikilink graph. It needs Graphviz (~dot~), which is
+  not installed on this machine; install it with ~sudo apt install graphviz~
+  if you want the graph. Everything else works without it.
+
+** Profiles
+
+- =SPC n G p= is reserved for switching between named vaults. Only one vault
+  is configured here, so this command currently reports that no profiles are
+  configured. To add profiles later, set =grove-profiles= in =grove.el= and
+  restart firemacs.
+
+* How this fits with the rest of firemacs
+
+- Org notes in the vault still get the "premium org" setup from =org.el=
+  (org-modern stars/tables, mixed-pitch prose, org-indent) and the prose
+  helpers from =spell.el= (flyspell, hard auto-fill at 80, dim ruler).
+- Consult and Vertico are already loaded, so Grove's full-text and tag searches
+  use Consult automatically.
+- Evil and which-key work normally; the =SPC n G= prefix is labelled.
+- Grove's cache is mtime-based and refreshes when you use its commands. If
+  something looks stale after external edits (e.g. from Obsidian on mobile),
+  restart firemacs or re-run a Grove command such as =SPC n G f=.
+
+* Gotchas and troubleshooting
+
+- *Wrong path / grove-mode not active:* make sure =grove-directory= is the real
+  path =/extra/Dropbox/Notes=, not =~/Notes=. firemacs resolves symlinks with
+  ~find-file-visit-truename~.
+- *=C-c C-l= inserts a wikilink instead of an Org link:* this is Grove's
+  minor-mode binding inside vault files. Use =SPC n G l= for wikilinks and the
+  org command from =M-x= or another key when you need a protocol/file link.
+- *Old org-roam notes:* the vault's ~org-roam/~ folder is indexed as regular
+  notes. Grove links by title, not by =:ID:=, so old =[[id:…]]= links are left
+  alone. Nothing is converted or deleted.
+- *Raw Templater notes:* older =.md= daily notes such as =2026-08-17.md= and
+  =2026-11-20.md= contain literal =<% tp.date.now(...) %>= and
+  =<% tp.web.daily_quote() %>= because Templater's
+  =trigger_on_file_creation= is off. Emacs does not render those directives or
+  Obsidian callouts; those files are left untouched. =my/grove-daily= avoids
+  them by always writing a new =.org= note.
+- *Daily template:* if =Templates/diario.org= is missing or renamed, set
+  =my/grove-daily-template= in =grove.el= to the new path.
+- *Unicode filenames:* Grove strips accents when creating filenames; the
+  title in the file header is preserved.
+- *Graph errors:* Graphviz is missing. Install it or skip =SPC n G g=.
+- *Manual will not open:* it lives at =~/.emacs.d.firemacs/GROVE.org= (a symlink
+  into the dotfiles repo). Edit the repo copy at
+  =~dotfiles/firemacs/.emacs.d.firemacs/GROVE.org=; the open buffer is read-only
+  on purpose so you do not accidentally edit through the symlink.
+- *Obsidian app side:* Grove never modifies ~.obsidian/~. To render ~.org~ files
+  inside Obsidian itself you need an Obsidian plugin (e.g. Orgmode cm6).
+  Org Live requires Obsidian 1.13+, while this machine has 1.12.7.
+
+* Example session
+
+1. =SPC n G v= — open the workspace, browse the tree.
+2. =SPC n G n= — capture: first line "Grove Manual Test", body "A test note.",
+   then =C-c C-c=. The file lands in =inbox/grove-manual-test.org=.
+3. =SPC n G f= — find and open "Grove Manual Test" by title.
+4. Open another note and =SPC n G l= — insert =[[Grove Manual Test]]=, save.
+5. In "Grove Manual Test", =SPC n G b= — backlinks shows the note that links
+   to it.
+ 6. =SPC n G d= — create/open today's Org journal note from
+    ~Templates/diario.org~, with ={{date}}= and ={{day}}= already filled in.
+7. =SPC n G i= — see untagged notes; tag the test note with
+   =#+filetags: :test:= and refresh.
+8. =SPC n G s= — search "Grove Manual Test" across the vault.
+9. =SPC n G h= — come back to this manual.
+
+* Maintenance
+
+To change the vault, note format, inbox, or daily-note directory, edit the
+=use-package grove= block in =grove.el= and restart firemacs (or re-evaluate the
+module). Packages are installed with ~M-x package-install~ / =use-package
+:ensure t= from MELPA; updating grove is ~M-x package-upgrade RET grove RET~.
+The companion keybindings live in =keybinds.el= under the =SPC n= (org / notes)
+section, and the module is loaded from =init.el= next to =org.el=.

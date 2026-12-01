@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+WORKSPACE="/extra/Dropbox/Documents/escritos/index.org"
+MODE="${1:---terminal}"
+
+case "$MODE" in
+  --terminal|-t)
+    exec kitty --override "font_family=Noto Serif" --override "font_size=15" \
+      -e emacsclient -t -s firemacs -a "" "$WORKSPACE"
+    ;;
+  --gui|-g)
+    exec emacsclient -c -s firemacs -a "" "$WORKSPACE"
+    ;;
+  --neomacs|-n)
+    exec neomacs --init-directory "${HOME}/.emacs.d.firemacs" "$WORKSPACE"
+    ;;
+  *)
+    echo "usage: writing-emacs [--terminal|--gui|--neomacs]" >&2
+    exit 2
+    ;;
+esac

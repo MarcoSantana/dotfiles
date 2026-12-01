@@ -446,8 +446,20 @@ When called from inside dired:
   "f" '(nil :which-key "files")
   "f f" '(find-file :which-key "open file")
   "f r" '(consult-recent-file :which-key "recent files")
+  "f R" '(consult-ripgrep :which-key "search files (ripgrep)")
   "f s" '(save-buffer :which-key "save buffer")
   "f o" '(other-frame :which-key "other frame")
+
+  "z" '(nil :which-key "zen writing")
+  "z z" '(my/writing-zen-mode :which-key "toggle zen mode")
+  "z c" '(my/writing-typewriter-scroll-mode :which-key "typewriter scroll")
+  "z s" '(my/writing-session-toggle :which-key "start / stop session timer")
+  "z w" '(my/writing-open-workspace :which-key "open writing workspace")
+  "z h" '(my/writing-manual :which-key "open writing manual")
+  "z -" '(my/writing-narrow :which-key "narrow text")
+  "z +" '(my/writing-widen :which-key "widen text")
+  "z e" '(nil :which-key "export")
+  "z e m" '(my/org-export-md :which-key "export org to markdown")
 
   ;; ── Buffers ──────────────────────────────────────────────────
   "b" '(nil :which-key "buffers")
@@ -512,8 +524,23 @@ When called from inside dired:
   "t e" '(my/eat-compose :which-key "compose in terminal")
   "t c" '(typst-ts-mode-compile :which-key "compile typst document")
   "t s" '(my/spell-toggle :which-key "toggle spelling")
+  "t i" '(my/interactive-spellcheck :which-key "interactive spellcheck")
+  "t b" '(ispell-buffer :which-key "spellcheck whole buffer")
   "t g" '(my/grammar-toggle :which-key "toggle grammar")
-  "t L" '(my/prose-toggle-language :which-key "toggle language es/en")
+  "t f" '(my/prose-wrap-toggle :which-key "toggle auto-fill (80)")
+   "t L" '(my/prose-toggle-language :which-key "toggle language es/en")
+
+  ;; ── Emma exam markup ─────────────────────────────────────────
+   "T" '(nil :which-key "emma exam tools")
+   "T t" '(emma-set-tsv-block :which-key "set TSV block")
+   "T q" '(emma-mark-question :which-key "mark question")
+   "T b" '(emma-mark-study-block :which-key "mark study block")
+   "T l" '(emma-locate-position :which-key "locate position")
+   "T d" '(emma-clean-extra-lines :which-key "clean extra lines")
+   "T n" '(emma-normalize-chars :which-key "normalize chars")
+   "T s" '(emma-remove-trailing-spaces :which-key "remove trailing spaces")
+   "T e" '(emma-mode :which-key "emma mode")
+   "T r" '(emma-report :which-key "reporte emma")
 
   ;; ── Help / Docs ──────────────────────────────────────────────
   "d" '(nil :which-key "help / docs")
@@ -565,12 +592,65 @@ When called from inside dired:
   "n" '(nil :which-key "org / notes")
   "n c" '(org-capture :which-key "capture note/task")
   "n a" '(org-agenda :which-key "org agenda view")
+  "n l" '(org-store-link :which-key "store link")
+  "n T" '(nil :which-key "org tables / formulas")
+  "n T a" '(org-table-align :which-key "align table")
+  "n T e" '(org-table-edit-formulas :which-key "edit formulas")
+  "n T r" '(my/org-table-update :which-key "recalculate + align")
+  "n T i" '(org-table-insert-column :which-key "insert column")
+  "n T d" '(org-table-delete-column :which-key "delete column")
+  "n T I" '(org-table-insert-row :which-key "insert row")
+  "n T D" '(org-table-kill-row :which-key "delete row")
+  "n T s" '(org-table-sort-lines :which-key "sort lines")
+  "n T t" '(org-table-transpose-table-at-point :which-key "transpose table")
+  "n T c" '(org-table-toggle-coordinate-overlays :which-key "toggle coordinates")
+
+  "n G" '(nil :which-key "grove (obsidian vault)")
+  "n G h" '(my/grove-manual :which-key "open grove manual")
+  "n G v" '(grove-open :which-key "open workspace")
+  "n G q" '(grove-close :which-key "close workspace")
+  "n G n" '(grove-capture :which-key "capture note")
+  "n G f" '(grove-find :which-key "find note by title")
+  "n G s" '(grove-search :which-key "search vault")
+  "n G t" '(grove-search-tag :which-key "search tags")
+  "n G d" '(my/grove-daily :which-key "open daily note (org)")
+  "n G b" '(grove-backlinks :which-key "show backlinks")
+  "n G l" '(grove-link-insert :which-key "insert wikilink")
+  "n G i" '(grove-inbox-review :which-key "review inbox")
+  "n G g" '(grove-graph :which-key "show graph")
+  "n G p" '(grove-switch-profile :which-key "switch profile")
 
   ;; ── Misc ─────────────────────────────────────────────────────
   "SPC" '(execute-extended-command :which-key "M-x")
 
   ;; Buffer / Vterm digits (hidden from which-key)
   )
+
+;; ── Emma mode local menu ────────────────────────────────────────
+(general-create-definer emma-local-leader
+  :keymaps 'emma-mode-map)
+
+(emma-local-leader
+  ", e" '(nil :which-key "emma")
+  ", e t" '(emma-set-tsv-block :which-key "set TSV block")
+  ", e q" '(emma-mark-question :which-key "mark question")
+  ", e b" '(emma-mark-study-block :which-key "mark study block")
+  ", e l" '(emma-locate-position :which-key "locate position")
+  ", e d" '(emma-clean-extra-lines :which-key "clean extra lines")
+  ", e n" '(emma-normalize-chars :which-key "normalize chars")
+  ", e s" '(emma-remove-trailing-spaces :which-key "remove trailing spaces")
+  ", e r" '(emma-report :which-key "reporte emma"))
+
+(which-key-add-key-based-replacements
+  "SPC ," "emma tools"
+  "SPC , t" "set TSV block"
+  "SPC , q" "mark question"
+  "SPC , b" "mark study block"
+  "SPC , l" "locate position"
+  "SPC , d" "clean extra lines"
+  "SPC , n" "normalize chars"
+  "SPC , s" "remove trailing spaces"
+  "SPC , r" "reporte emma")
 
 ;; ── Pi input buffer mode-map customizations ──────────────────────────────
 (with-eval-after-load 'pi-coding-agent-input

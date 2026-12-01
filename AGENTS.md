@@ -9,8 +9,8 @@ theme switching. All configs managed via GNU Stow in `~/dotfiles`.
 
 ```
 .
-├── bootstrap.sh          # Main TUI installer (gum). Flags: --full, --minimal, --list, --dry-run
-├── scripts/              # Standalone helpers (theme-switch, dotfiles CLI, emacs-daemons, etc.)
+├── bootstrap.sh          # Main TUI installer (gum). Flags: --full, --minimal, --virt, --list, --dry-run
+├── scripts/              # Standalone helpers (theme-switch, dotfiles CLI, emacs-daemons, vm-quick, etc.)
 ├── themes/               # 6 shell palette files sourced by theme-switch.sh
 ├── <pkg>/                # Stow packages — each is a GNU Stow directory
 ├── AGENTS.md             # This file
@@ -39,6 +39,10 @@ hypr/
 └── .local/share/wayland-sessions/
     └── hyprland.desktop  # DM detection session file
 ```
+
+The `libvirt/` package contains `~/.config/libvirt/libvirt.conf` (default URI
+`qemu:///system`) and storage pool XMLs for `/extra/vms/{iso,images}`. The
+`autostart/` symlinks let virt-manager discover the pools automatically.
 
 Top-level dotfiles (`.bashrc`, `.bash_profile`, `.vimrc`, `.kakrc`) live at repo
 root and are symlinked manually (not stowed), see `bootstrap.sh:614-620` for the
@@ -101,7 +105,43 @@ Each exports `TH_BG`, `TH_FG`, `TH_ACCENT`, `TH_BLACK`, `TH_RED`, `TH_GREEN`,
 - Spelling/grammar lives in `firemacs/.emacs.d.firemacs/spell.el`: flyspell +
   `aspell` (es/en, `aspell-en`/`aspell-es`) and `langtool` + LanguageTool 6.6 at
   `/extra/languagetool/LanguageTool-6.6/languagetool-commandline.jar` (needs
-  Java 21). Toggles: `SPC t s` (spell), `SPC t g` (grammar), `SPC t L` (language).
+  Java 21). Prose modes also get hard auto-fill at column 80 plus a dim ruler
+  (`fill-column-indicator` face). Interactive correction uses `flyspell-correct`
+  with Vertico: `SPC t i` (next misspelling), `SPC t b` (whole buffer via
+  `ispell-buffer`). Toggles: `SPC t s` (spell), `SPC t g` (grammar), `SPC t f`
+  (auto-fill), `SPC t L` (language).
+- Premium org support lives in `firemacs/.emacs.d.firemacs/org.el`: org-modern
+  stars/tables, mixed-pitch prose font, org-indent and sticky headers (when
+  available). Notes live in `/extra/Dropbox/Documents/org` (Dropbox-synced,
+  created on launch). Table/formula helpers are under `SPC n T` (edit/apply
+  formulas, align, insert/delete rows & columns, sort, transpose, coordinate
+  overlays); `SPC n c` capture, `SPC n a` agenda, `SPC n l` store link.
+- Obsidian-style notes use the `grove` MELPA package via
+  `firemacs/.emacs.d.firemacs/grove.el` (loaded next to `org.el`). Vault is
+  `/extra/Dropbox/Notes` (real path, not `~/Notes` — `find-file-visit-truename`
+  is on); new notes are Org, captures go to `inbox/`. `SPC n G d` uses
+  `my/grove-daily` (not grove's own command): daily notes are always
+  `journal/YYYY-MM-DD.org`, built from `Templates/diario.org` with `{{date}}`
+  and `{{day}}` substituted; existing `.md` dailies are left untouched.
+  Commands live under `SPC n G` (and the parallel `C-c v` map); `SPC n G h`
+  opens the full workflow manual at `firemacs/.emacs.d.firemacs/GROVE.org`
+  (`~/.emacs.d.firemacs/GROVE.org` in the live config). Grove needs `rg` for
+  backlinks; graph view needs Graphviz (not installed). It indexes the legacy
+  `org-roam/` folder but never converts or deletes notes. `grove-mode` binds
+  `C-c C-l` to wikilink insertion inside vault files.
+- Zen prose writing lives in `firemacs/.emacs.d.firemacs/writing.el`: buffer-local
+  centering, hidden UI, word count/session timer and typewriter scroll, all
+  built from Emacs built-ins so it
+  works in terminal, GUI and neomacs. Notes go in `/extra/Dropbox/Documents/escritos/`
+  (auto-zen on open). Catecismo adultos is Org-first: mirror at
+  `escritos/catecismo-adultos/org/` is the writing source; Typst project
+  `/extra/Dropbox/Documents/catecismo_adultos/` is edited manually by the user,
+  no Org→Typst export. `catecismoAntioquia.txt` = bibliography only, never
+  converted. Keys: `SPC z z` zen, `SPC z c` typewriter
+  scroll, `SPC z s` timer, `SPC z e m` export Org to Markdown (ox-md),
+  `SPC z h` manual at `firemacs/.emacs.d.firemacs/WRITING.org`. Terminal serif
+  prose requires `scripts/writing-emacs --terminal` (kitty font override); GUI
+  gets the serif face directly.
 - Par clon: `emacs-daemons.sh` `clone-only` action for parallel clones.
 - `hypridle.conf` uses `idle-guard.sh` which checks `playerctl --all-players
   status` before DPMS/lock.
@@ -125,6 +165,7 @@ Kernel param `nvidia_drm.modeset=1` added via `sudo kernelstub --add-options "nv
 ./bootstrap.sh --full       # walk-away install (skip all prompts)
 ./bootstrap.sh --minimal    # core + terminal + stow
 ./bootstrap.sh              # interactive TUI
+./bootstrap.sh --virt       # include virtualization stack (qemu, virt-manager)
 ./bootstrap.sh --list       # show installable categories
 ./bootstrap.sh --dry-run    # preview without changes
 
@@ -138,4 +179,9 @@ dotfiles pull
 dotfiles status
 dotfiles diff [--cached] [--stat] [path]
 dotfiles doctor
+
+vm-quick create <distro>   # new VM with disk on /extra/vms/images/
+vm-quick remove <distro>   # undefine VM + delete disk
+vm-quick iso <url|name>    # download distro ISO to /extra/vms/iso/
+vm-quick list              # all VMs
 ```

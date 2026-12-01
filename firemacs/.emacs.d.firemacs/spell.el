@@ -78,6 +78,18 @@
       (flyspell-mode 1)
       (message "Spelling: on"))))
 
+(use-package flyspell-correct
+  :ensure t
+  :commands (flyspell-correct-wrapper flyspell-correct-at-point))
+
+(defun my/interactive-spellcheck ()
+  "Correct spelling interactively, starting at the next misspelling."
+  (interactive)
+  (unless flyspell-mode
+    (flyspell-mode 1)
+    (flyspell-buffer))
+  (flyspell-correct-wrapper))
+
 (defvar-local my/grammar-active nil
   "Non-nil when LanguageTool overlays are shown in this buffer.")
 
@@ -94,17 +106,45 @@
     (setq my/grammar-active t)
     (message "Grammar: checking…")))
 
+(setq-default fill-column 80)
+(setq-default display-fill-column-indicator-character ?│)
+
+(with-eval-after-load 'display-fill-column-indicator
+  (set-face-attribute 'fill-column-indicator nil
+                      :foreground "#444444" :background nil))
+
+(defun my/prose-auto-fill-enable ()
+  "Enable hard wrapping at `fill-column' and the ruler in this buffer."
+  (setq-local fill-column 80)
+  (auto-fill-mode 1)
+  (when (fboundp 'display-fill-column-indicator-mode)
+    (display-fill-column-indicator-mode 1)))
+
+(defun my/prose-wrap-toggle ()
+  "Toggle auto-fill and the fill-column ruler in the current buffer."
+  (interactive)
+  (if auto-fill-function
+      (progn
+        (auto-fill-mode -1)
+        (when (fboundp 'display-fill-column-indicator-mode)
+          (display-fill-column-indicator-mode -1))
+        (message "Auto-fill: off"))
+    (my/prose-auto-fill-enable)
+    (message "Auto-fill: on (column %d)" fill-column)))
+
 ;; ---------------------------------------------------------------------------
-;;  Enable spelling automatically in prose buffers
+;;  Enable writing helpers automatically in prose buffers
 ;; ---------------------------------------------------------------------------
 
 (defvar my/prose-modes
   '(org-mode markdown-mode text-mode typst-ts-mode latex-mode LaTeX-mode)
-  "Major modes where spelling is enabled automatically.")
+  "Major modes where spelling and auto-fill are enabled automatically.")
 
 (dolist (mode my/prose-modes)
   (let ((hook (intern (concat (symbol-name mode) "-hook"))))
-    (add-hook hook (lambda () (flyspell-mode 1)))))
+    (add-hook hook (lambda ()
+                     (flyspell-mode 1)
+                     (my/prose-auto-fill-enable)))))
 
 (provide 'spell)
 ;; spell.el ends here

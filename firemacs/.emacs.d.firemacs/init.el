@@ -69,6 +69,11 @@
 
 ;; ── Writing (spelling & grammar, es/en) ─────────────────────
 (my/load-module "spell.el")          ;; flyspell + LanguageTool with toggles
+(my/load-module "emma.el")
+(my/load-module "org.el")            ;; premium org: tables, formulas, modern UI
+(my/load-module "grove.el")          ;; obsidian-style org + md vault notes
+(my/load-module "writing.el")        ;; zen prose mode, paper theme, exports
+
 
 ;; ── Languages ───────────────────────────────────────────────
 (my/load-module "julia.el")         ;; Julia tree-sitter mode
@@ -391,49 +396,6 @@ Re-runs setup if the terminal was visited but KKP isn't active."
   (setq eglot-events-buffer-size 0)   ;; Disable LSP event log (speed)
   (setq eglot-sync-connect nil)       ;; Connect asynchronously
 )
-
-;; ---------------------------------------------------------------------------
-;;  11.  Org Mode — Notes, TODOs, Agenda
-;; ---------------------------------------------------------------------------
-
-(use-package org
-  :defer t
-  :config
-  ;; Org directory — where your org files live
-  (setq org-directory "~/org")
-  (make-directory org-directory t)
-
-  ;; Default org file for quick capture
-  (setq org-default-notes-file (concat org-directory "/notes.org"))
-
-  ;; Agenda files
-  (setq org-agenda-files (list org-directory))
-
-  ;; TODO keywords — configurable workflow states
-  (setq org-todo-keywords
-        '((sequence "TODO(t)" "NEXT(n)" "IN-PROGRESS(i)" "WAITING(w@/!)"
-                    "| DONE(d)" "CANCELLED(c@)")))
-
-  ;; Terminal-friendly prettiness
-  (setq org-ellipsis " ▶")
-  (setq org-hide-emphasis-markers t)
-  (setq org-pretty-entities t)
-
-  ;; Capture templates — quick notes with SPC n c (once we bind it)
-  (setq org-capture-templates
-        '(("t" "Task" entry (file+headline org-default-notes-file "Tasks")
-           "* TODO %?\n  %i\n  %a")
-          ("n" "Note" entry (file+headline org-default-notes-file "Notes")
-           "* %?\n  %i\n  %U")
-          ("j" "Journal" entry (file+datetree (concat org-directory "/journal.org"))
-           "* %?\nEntered on %U\n")))
-
-  ;; Indent org files for easier reading
-  (add-hook 'org-mode-hook 'org-indent-mode)
-
-  ;; Evil keybindings for org-mode are handled by evil-collection,
-  ;; so no extra setup needed here.
-  )
 
 ;; ---------------------------------------------------------------------------
 ;;  12.  Avy — Jump to any visible character on screen
