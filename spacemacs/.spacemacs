@@ -624,28 +624,22 @@ Put your configuration code here, except for variables that should be set
 before packages are loaded."
   (doom-themes-org-config)
 
-  ;; LM Studio (OpenAI-compatible local server).  The layer's
-  ;; llm-client-lmstudio-* variables are not defined by Spacemacs, so the
-  ;; backends are configured here instead.  Model id must match LM Studio's
-  ;; /v1/models entry exactly.
+  ;; Ollama (local).  The layer's llm-client-lmstudio-* variables are not
+  ;; defined by Spacemacs, so the backends are configured here instead.
   (with-eval-after-load 'gptel
     (setq gptel-backend
-          (gptel-make-openai "LM Studio"
-            :protocol "http"
-            :host "localhost:1234"
-            :endpoint "/v1/chat/completions"
+          (gptel-make-ollama "Ollama"
+            :host "localhost:11434"
             :stream t
-            :key "lm-studio"
-            :models '("google/gemma-4-e4b"))
-          gptel-model "google/gemma-4-e4b"))
+            :models '(qwen2.5-coder:14b))
+          gptel-model 'qwen2.5-coder:14b))
 
   (with-eval-after-load 'ellama
-    (require 'llm-openai)
+    (require 'llm-ollama)
     (setopt ellama-provider
-            (make-llm-openai
-             :key "lm-studio"
-             :url "http://localhost:1234/v1"
-             :chat-model "google/gemma-4-e4b")))
+            (make-llm-ollama
+             :chat-model "qwen2.5-coder:14b"
+             :embedding-model "qwen2.5-coder:14b")))
 
   ;; LSP completion/documentation defaults
   (setq lsp-enable-snippet t
