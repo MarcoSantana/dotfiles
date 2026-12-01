@@ -430,6 +430,11 @@
   "Major mode for Emma exam markup (*t/*s/*v/*q/*+/... lines)."
   (setq font-lock-defaults '(emma-font-lock-keywords))
   (setq-local emma-comma-enabled t)
+  ;; Keep the SPC , menu out of insert state so SPC inserts normally.
+  (add-hook 'evil-insert-state-entry-hook
+            (lambda () (setq-local emma-comma-enabled nil)) nil t)
+  (add-hook 'evil-insert-state-exit-hook
+            (lambda () (setq-local emma-comma-enabled t)) nil t)
   (add-hook 'post-command-hook #'emma-entities--reveal-at-point nil t)
   (add-hook 'after-change-functions #'emma-entities--after-change nil t)
   (add-hook 'change-major-mode-hook #'emma-entities--clear nil t)
