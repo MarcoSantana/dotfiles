@@ -627,10 +627,15 @@ before packages are loaded."
   ;; Ollama (local).  The layer's llm-client-lmstudio-* variables are not
   ;; defined by Spacemacs, so the backends are configured here instead.
   (with-eval-after-load 'gptel
-    (setq gptel-backend
+    (setq gptel-use-context 'system
+          gptel-context-restrict-to-project-files nil
+          gptel-track-media t
+          gptel-expert-commands t
+          gptel-backend
           (gptel-make-ollama "Ollama"
             :host "localhost:11434"
             :stream t
+            :request-params '(:options (:num_ctx 8192))
             :models '(qwen2.5-coder:3b))
           gptel-model 'qwen2.5-coder:3b))
 
