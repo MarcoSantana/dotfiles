@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" role="img" aria-labelledby="title desc">
+  <title id="title">Firemacs (Neomacs)</title>
+  <desc id="desc">Firebat-orange flame with an Emacs lambda, on a dark rounded square.</desc>
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="38%" r="75%">
+      <stop offset="0" stop-color="#3a3a3a"/>
+      <stop offset="1" stop-color="#1f1f1f"/>
+    </radialGradient>
+    <linearGradient id="flame" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ff8a1a"/>
+      <stop offset="0.55" stop-color="#ff4400"/>
+      <stop offset="1" stop-color="#d63700"/>
+    </linearGradient>
+    <linearGradient id="core" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff0b3"/>
+      <stop offset="1" stop-color="#ffd166"/>
+    </linearGradient>
+  </defs>
+
+  <rect x="4" y="4" width="120" height="120" rx="26" fill="url(#bg)"/>
+  <rect x="4" y="4" width="120" height="120" rx="26" fill="none" stroke="#ff4400" stroke-opacity="0.35" stroke-width="2"/>
+
+  <path d="M64 12 C 67 32 86 42 88 64 C 90 84 78 102 64 102 C 50 102 38 84 40 64 C 41 52 48 44 54 38 C 54 50 59 56 63 60 C 66 46 60 28 64 12 Z" fill="url(#flame)"/>
+  <path d="M64 52 C 70 64 77 72 77 82 C 77 92 71 98 64 98 C 57 98 51 92 51 82 C 51 72 58 64 64 52 Z" fill="url(#core)"/>
+  <path d="M52 98 L67 60 M67 60 L81 86" fill="none" stroke="#2b2b2b" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

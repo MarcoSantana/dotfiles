@@ -1,0 +1,28 @@
+" Tokyo Night color scheme for vifm
+" bg=#1a1b26 fg=#c0caf5 blue=#7aa2f7
+
+highlight clear
+
+highlight Border        cterm=none       ctermfg=237   ctermbg=default
+highlight Win           cterm=none       ctermfg=255   ctermbg=default
+highlight OtherWin      cterm=none       ctermfg=240   ctermbg=default
+highlight Directory     cterm=bold       ctermfg=111   ctermbg=default
+highlight CurrLine      cterm=reverse    ctermfg=default ctermbg=default
+highlight OtherLine     cterm=none       ctermfg=240   ctermbg=default
+highlight Selected      cterm=none       ctermfg=255   ctermbg=236
+highlight JobLine       cterm=none       ctermfg=117   ctermbg=236
+highlight StatusLine    cterm=bold       ctermfg=111   ctermbg=236
+highlight TopLine       cterm=none       ctermfg=222   ctermbg=236
+highlight TopLineSel    cterm=bold       ctermfg=222   ctermbg=237
+highlight WildMenu      cterm=bold       ctermfg=235   ctermbg=111
+highlight CmdLine       cterm=none       ctermfg=255   ctermbg=default
+highlight ErrorMsg      cterm=bold       ctermfg=210   ctermbg=default
+highlight Executable    cterm=bold       ctermfg=150   ctermbg=default
+highlight Link          cterm=none       ctermfg=183   ctermbg=default
+highlight BrokenLink    cterm=bold       ctermfg=210   ctermbg=default
+highlight HardLink      cterm=none       ctermfg=183   ctermbg=default
+highlight Device        cterm=bold       ctermfg=222   ctermbg=default
+highlight Fifo          cterm=none       ctermfg=222   ctermbg=default
+highlight Socket        cterm=bold       ctermfg=183   ctermbg=default
+highlight TabLine       cterm=none       ctermfg=240   ctermbg=default
+highlight TabLineSel    cterm=bold       ctermfg=111   ctermbg=default

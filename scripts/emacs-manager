@@ -83,7 +83,7 @@ launch_client() {
             if [ "$DISTRO" == "neomacs" ]; then
                 neomacs --init-directory ~/.emacs.d.firemacs &
             elif [ "$DISTRO" == "doom" ]; then
-                EMACSDIR=~/.emacs.d.doom DOOMDIR=~/.doom.d emacsclient -c -n -s doom -a "" &
+                EMACSDIR=~/.emacs.d.doom DOOMDIR=~/.config/doom emacsclient -c -n -s doom -a "" &
             elif [ "$DISTRO" == "firemacs" ]; then
                 emacsclient -c -n -s firemacs -a "" &
             else
@@ -94,7 +94,7 @@ launch_client() {
             if [ "$DISTRO" == "neomacs" ]; then
                 neomacs -nw --init-directory ~/.emacs.d.firemacs
             elif [ "$DISTRO" == "doom" ]; then
-                EMACSDIR=~/.emacs.d.doom DOOMDIR=~/.doom.d emacsclient -t -s doom -a ""
+                EMACSDIR=~/.emacs.d.doom DOOMDIR=~/.config/doom emacsclient -t -s doom -a ""
             elif [ "$DISTRO" == "firemacs" ]; then
                 emacsclient -t -s firemacs -a ""
             else
@@ -139,7 +139,7 @@ manage_daemons() {
 # 4. Sync Doom
 sync_doom() {
     gum spin --spinner monkey --title "Running Doom Sync..." -- \
-        bash -c "EMACSDIR=~/.emacs.d.doom DOOMDIR=~/.doom.d ~/.emacs.d.doom/bin/doom sync"
+        bash -c "EMACSDIR=~/.emacs.d.doom DOOMDIR=~/.config/doom ~/.emacs.d.doom/bin/doom sync"
     gum style --foreground 10 "✓ Doom Sync Complete!"
     sleep 2
     main_menu
@@ -161,7 +161,7 @@ open_config() {
     if [ "$DISTRO" == "neomacs" ]; then
         neomacs -nw --init-directory ~/.emacs.d.firemacs "$FILE"
     elif [ "$DISTRO" == "doom" ]; then
-        EMACSDIR=~/.emacs.d.doom DOOMDIR=~/.doom.d emacsclient -t -s doom -a "" "$FILE"
+        EMACSDIR=~/.emacs.d.doom DOOMDIR=~/.config/doom emacsclient -t -s doom -a "" "$FILE"
     else
         emacsclient -t -s "$DISTRO" -a "" "$FILE"
     fi

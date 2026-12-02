@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Firemacs (Neomacs)
+GenericName=Text Editor
+Comment=Firemacs — Neomacs running the Firebat Emacs config
+Exec=neomacs --init-directory /home/msantana/.emacs.d.firemacs %F
+Icon=/home/msantana/.local/share/icons/firemacs.svg
+Terminal=false
+Categories=Utility;TextEditor;
+StartupNotify=true
+StartupWMClass=neomacs

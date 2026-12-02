@@ -4,7 +4,8 @@ return {
     "yetone/avante.nvim",
     event = "VeryLazy",
     lazy = false,
-    version = false, -- set this if you want to always pull the latest change
+    -- pin commit compatible with installed rustc
+    commit = "044f2ec3b23ecba3cbdd694ae15f05b4e06c429b",
     opts = {
       provider = "gemini",
       auto_suggestions_provider = "gemini",

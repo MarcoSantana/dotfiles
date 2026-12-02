@@ -1,16 +1,14 @@
 # Ghostty 1337 Revamp
 font-family = "FiraCode Nerd Font"
 font-size = 14
-theme = "Gruvbox Dark"
+theme = "TokyoNight Night"
 window-padding-x = 10
 window-padding-y = 10
 mouse-hide-while-typing = true
 scrollback-limit = 1000000
 
-keybind = super+r=reload_config
-keybind = ctrl+a>ctrl+a=text:"\x01"
-
 # Tmux integration fixes
+keybind = ctrl+a>ctrl+a=text:"\x01"
 keybind = ctrl+a>c=new_tab
 keybind = ctrl+a>shift+digit_5=new_split:right
 keybind = ctrl+a>shift+digit_2=new_split:down

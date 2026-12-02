@@ -1,0 +1,6 @@
+<pool type="dir">
+  <name>extra-iso</name>
+  <target>
+    <path>/extra/vms/iso</path>
+  </target>
+</pool>

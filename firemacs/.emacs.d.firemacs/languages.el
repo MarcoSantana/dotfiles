@@ -10,6 +10,10 @@
   :config
   (setq vue-mode-use-typescript-ts-mode t))
 
+(with-eval-after-load 'eglot
+  (add-to-list 'eglot-server-programs
+               '(vue-mode . ("/home/msantana/.nvm/versions/node/v24.14.0/bin/vue-language-server" "--stdio"))))
+
 ;; ---------------------------------------------------------------------------
 ;;  Clojure & ClojureScript — LSP + Cider
 ;; ---------------------------------------------------------------------------

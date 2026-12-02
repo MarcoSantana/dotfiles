@@ -20,6 +20,7 @@
 - [[#typst-ide][Typst IDE]]
   - [[#typography-for-typst][Typography for Typst]]
   - [[#lsp-and-real-time-preview][LSP and Real-time Preview]]
+- [[#gleam--lustre][Gleam / Lustre]]
 - [[#custom-packages][Custom Packages]]
 - [[#clojure-ide][Clojure IDE]]
 
@@ -260,6 +261,24 @@ in home directory).
 (after! projectile
   (setq projectile-project-root-files-bottom-up
         (remove ".git" projectile-project-root-files-bottom-up)))
+#+end_src
+
+* Gleam / Lustre
+#+begin_src elisp
+;; ── Gleam / Lustre ─────────────────────────────────────────────
+(use-package! gleam-ts-mode
+  :mode "\\.gleam\\'"
+  :config
+  (add-hook 'gleam-ts-mode-hook #'lsp-deferred)
+  (unless (treesit-language-available-p 'gleam)
+    (after! treesit
+      (add-to-list 'treesit-language-source-alist
+                   '(gleam . ("https://github.com/gleam-lang/tree-sitter-gleam" "v1.0.0")))
+      (gleam-ts-install-grammar))))
+
+(after! lsp-mode
+  (add-to-list 'lsp-language-id-configuration '(gleam-ts-mode . "gleam"))
+  (setq lsp-gleam-server-command '("gleam" "lsp")))
 #+end_src
 
 * Custom Packages

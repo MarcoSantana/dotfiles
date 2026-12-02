@@ -1,0 +1,6 @@
+<pool type="dir">
+  <name>extra-vms</name>
+  <target>
+    <path>/extra/vms/images</path>
+  </target>
+</pool>

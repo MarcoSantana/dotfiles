@@ -2,7 +2,18 @@
 -- Default options that are always set: https://github.com/LazyVim/LazyVim/blob/main/lua/lazyvim/config/options.lua
 -- Add any additional options here
 
-vim.opt.spelllang = "es"
+-- Bilingual spelling by default (Spanish + English simultaneous support)
+vim.opt.spell = true
+vim.opt.spelllang = { "es", "en" }
+vim.opt.spellsuggest = "best,9"
+vim.opt.spelloptions = "camel"
+
+-- Comfortable text and prose wrapping
+vim.opt.wrap = true
+vim.opt.linebreak = true
+vim.opt.breakindent = true
+vim.opt.breakindentopt = "sbr"
+vim.opt.showbreak = "↪ "
 
 vim.opt.list = true
 vim.opt.listchars = {
@@ -13,10 +24,6 @@ vim.opt.listchars = {
   precedes = "⟨",
   nbsp = "␣",
 }
-
-vim.opt.showbreak = "↪ "
-vim.opt.breakindent = true
-vim.opt.breakindentopt = "sbr"
 
 -- Register space-lua as lua for treesitter highlighting in markdown blocks
 vim.treesitter.language.register("lua", "space-lua")

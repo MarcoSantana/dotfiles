@@ -9,12 +9,13 @@ DOTFILES="$HOME/dotfiles"
 DRY_RUN=false
 FULL=false
 MINIMAL=false
+VIRT=false
 START=$SECONDS
 
 # ── Parse args ───────────────────────────────────────────────────────
 while [[ $# -gt 0 ]]; do
   case $1 in
-    --full)    FULL=true ;;
+    --full)    FULL=true; VIRT=true ;;
     --minimal) FULL=true; MINIMAL=true ;;
     --list|-l)
       echo "Available categories (use with --full or manual TUI selection):"
@@ -30,9 +31,10 @@ while [[ $# -gt 0 ]]; do
       echo "             nwg-look, qt5ct/6ct, brightnessctl, playerctl, upower,"
       echo "             thunar+gvfs, fonts-font-awesome, polkit-gnome),"
       echo "             eww widgets"
-      echo "  THEMING:   stow (symlinks all dotfiles), nerd font"
+      echo "  VIRT:      virt-manager, qemu, VM storage on /extra"
       exit 0 ;;
     --dry-run) DRY_RUN=true ;;
+    --virt)    VIRT=true ;;
     --help|-h)
       echo "Usage: $0 [--full|--minimal|--dry-run|--list]"
       echo "  --full     Install everything, no prompts (walk away)"
@@ -202,6 +204,17 @@ if ! $MINIMAL; then
     "npm globals (vue-language-server, pi-agent, typescript-language-server)")
 fi
 
+# --- Category: Virtualization ---
+if ! $MINIMAL; then
+  subheader "Virtualization"
+  if $VIRT || $FULL; then
+    VIRT_SEL=("virt-manager + qemu")
+  else
+    VIRT_SEL=($(choose "VM tools (distro-hopping)" \
+      "virt-manager + qemu"))
+  fi
+fi
+
 # --- Category: Dotfiles (Stow) ---
 header "Dotfiles (Stow packages)"
 
@@ -243,6 +256,7 @@ else
   gum style --foreground 212 "Editors: $(IFS=,; echo "${EDITORS[*]}" | tr '\n' ' ')"
   gum style --foreground 212 "Desktop: $(IFS=,; echo "${DESKTOP[*]}" | tr '\n' ' ')"
   gum style --foreground 212 "Dev:     $(IFS=,; echo "${DEV[*]}" | tr '\n' ' ')"
+  gum style --foreground 212 "Virt:    $(IFS=,; echo "${VIRT_SEL[*]}" | tr '\n' ' ')"
   gum style --foreground 212 "Stow:    ${STOW_SELECTED[*]}"
   echo
   confirm "Proceed with install?" || exit 1
@@ -261,7 +275,7 @@ install_apt() {
 
 header "Installation"
 
-TOTAL_STEPS=8
+TOTAL_STEPS=9
 
 # Update once
 export DEBIAN_FRONTEND=noninteractive
@@ -355,6 +369,16 @@ for item in "${DEV[@]}"; do
   esac
 done
 install_apt "${APT_DEV[@]}"
+
+# --- Virt (APT) ---
+APT_VIRT=()
+for item in "${VIRT_SEL[@]:-}"; do
+  case $item in
+    "virt-manager + qemu")
+      APT_VIRT+=(qemu-kvm libvirt-daemon-system virt-manager virt-viewer virtinst bridge-utils) ;;
+  esac
+done
+install_apt "${APT_VIRT[@]}"
 
 # ── Modern CLI Tools (non-APT) ───────────────────────────────────────
 step 2 "$TOTAL_STEPS" "Shell tools"
@@ -597,8 +621,47 @@ if $HYPRLAND_SELECTED; then
   ok "  ✓ Hyprland desktop stack ready"
 fi
 
+# ── Virtualization ───────────────────────────────────────────────────
+if [[ " ${VIRT_SEL[*]:-} " == *"virt-manager + qemu"* ]]; then
+  step 6 "$TOTAL_STEPS" "Virtualization"
+
+  # Create /extra/vms structure
+  if [[ ! -d /extra/vms ]]; then
+    spinner "Creating /extra/vms/{iso,images}..." \
+      "sudo mkdir -p /extra/vms/{iso,images} && sudo chown -R $USER: /extra/vms"
+  fi
+  ok "  ✓ /extra/vms/ ready"
+
+  # Groups
+  for g in kvm libvirt; do
+    if ! groups "$USER" | grep -qw "$g"; then
+      sudo usermod -aG "$g" "$USER" && ok "  ✓ $USER → $g group"
+    fi
+  done
+
+  # Define + start storage pools
+  for pool in extra-vms extra-iso; do
+    if ! virsh -c qemu:///system pool-info "$pool" &>/dev/null; then
+      case "$pool" in
+        extra-vms) path="/extra/vms/images" ;;
+        extra-iso) path="/extra/vms/iso" ;;
+      esac
+      virsh -c qemu:///system pool-define-as "$pool" dir --target "$path" &>/dev/null
+      virsh -c qemu:///system pool-autostart "$pool" &>/dev/null
+      virsh -c qemu:///system pool-start "$pool" &>/dev/null
+      ok "  ✓ $pool pool created"
+    fi
+  done
+
+  # Autostart default network
+  if virsh -c qemu:///system net-info default &>/dev/null; then
+    virsh -c qemu:///system net-autostart default &>/dev/null
+  fi
+  ok "  ✓ libvirt default network ready"
+fi
+
 # ── Stow ─────────────────────────────────────────────────────────────
-step 6 "$TOTAL_STEPS" "Dotfiles (stow)"
+step 7 "$TOTAL_STEPS" "Dotfiles (stow)"
 header "Deploying Dotfiles"
 
 for pkg in "${STOW_SELECTED[@]}"; do
@@ -620,7 +683,7 @@ for f in bashrc bash_profile vimrc kakrc; do
 done
 
 # ── Post-install tweaks ──────────────────────────────────────────────
-step 7 "$TOTAL_STEPS" "Post-install"
+step 8 "$TOTAL_STEPS" "Post-install"
 header "Post-Install"
 
 # Caps Lock → Ctrl (GNOME)
@@ -639,7 +702,7 @@ done
 
 # Nerd Font (--full only)
 if $FULL; then
-  step 7 "$TOTAL_STEPS" "Nerd Font"
+  step 8 "$TOTAL_STEPS" "Nerd Font"
   FONT_DIR="$HOME/.local/share/fonts"
   mkdir -p "$FONT_DIR"
   if ls "$FONT_DIR"/FiraCodeNerdFont* &>/dev/null 2>&1; then
@@ -674,6 +737,9 @@ if [[ ! -L "$HOME/.local/bin/dotfiles" ]]; then
 fi
 if [[ ! -L "$HOME/.local/bin/emacs-manager" ]]; then
   ln -sf "$DOTFILES/scripts/emacs-manager" "$HOME/.local/bin/emacs-manager" && ok "  ✓ emacs-manager → ~/.local/bin/emacs-manager"
+fi
+if [[ ! -L "$HOME/.local/bin/vm-quick" ]]; then
+  ln -sf "$DOTFILES/scripts/vm-quick.sh" "$HOME/.local/bin/vm-quick" && ok "  ✓ vm-quick → ~/.local/bin/vm-quick"
 fi
 
 # ── Done ─────────────────────────────────────────────────────────────

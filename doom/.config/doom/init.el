@@ -195,6 +195,9 @@
        ;;irc               ; how neckbeards socialize
        ;;(rss +org)        ; emacs as an RSS reader
 
+       :private
+       emma-capture
+
        :config
        literate
        (default +bindings +smartparens))

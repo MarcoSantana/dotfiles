@@ -8,17 +8,71 @@ vim.keymap.set("n", "<leader>t", "<nop>", { desc = "+Toggle" })
 -- Toggle spellcheck
 vim.keymap.set("n", "<leader>ts", function()
   vim.opt.spell = not vim.opt.spell:get()
-  vim.notify("Spell: " .. (vim.opt.spell:get() and "ON" or "OFF"))
+  vim.notify("Spellcheck: " .. (vim.opt.spell:get() and "ON" or "OFF"))
 end, { desc = "Toggle spellcheck" })
 
--- Cycle spell language
+-- Helper to update LanguageTool language across active LSP clients
+local function set_ltex_language(lang)
+  for _, client in ipairs(vim.lsp.get_clients({ name = "ltex" })) do
+    client.settings = client.settings or {}
+    client.settings.ltex = client.settings.ltex or {}
+    client.settings.ltex.language = lang
+    client:notify("workspace/didChangeConfiguration", { settings = client.settings })
+  end
+end
+
+-- Cycle spelling and grammar language (Bilingual -> Spanish -> English)
+local lang_modes = {
+  { spell = { "es", "en" }, ltex = "es", desc = "Bilingual (Spanish + English)" },
+  { spell = { "es" }, ltex = "es", desc = "Spanish (Español)" },
+  { spell = { "en" }, ltex = "en-US", desc = "English" },
+}
+vim.g.lang_mode_idx = vim.g.lang_mode_idx or 1
+
 vim.keymap.set("n", "<leader>tl", function()
-  local langs = { "es", "en" }
-  local cur = vim.opt.spelllang:get()[1]
-  local next_lang = cur == langs[1] and langs[2] or langs[1]
-  vim.opt.spelllang = next_lang
-  vim.notify("Spell lang: " .. next_lang)
-end, { desc = "Cycle spell language" })
+  vim.g.lang_mode_idx = (vim.g.lang_mode_idx % #lang_modes) + 1
+  local mode = lang_modes[vim.g.lang_mode_idx]
+  vim.opt.spelllang = mode.spell
+  set_ltex_language(mode.ltex)
+  vim.notify("Prose Language: " .. mode.desc)
+end, { desc = "Cycle language (Bilingual/ES/EN)" })
+
+-- Toggle LanguageTool grammar diagnostics
+vim.keymap.set("n", "<leader>tg", function()
+  local ltex_clients = vim.lsp.get_clients({ name = "ltex" })
+  if #ltex_clients == 0 then
+    vim.notify("LanguageTool (ltex) is not attached to current buffer")
+    return
+  end
+  local is_enabled = vim.b.ltex_enabled ~= false
+  vim.b.ltex_enabled = not is_enabled
+  if vim.b.ltex_enabled then
+    vim.diagnostic.show(nil, 0)
+    vim.notify("Grammar diagnostics: ON")
+  else
+    for _, client in ipairs(ltex_clients) do
+      vim.diagnostic.hide(client.id, 0)
+    end
+    vim.notify("Grammar diagnostics: OFF (prose quiet mode)")
+  end
+end, { desc = "Toggle grammar diagnostics" })
+
+-- Fuzzy spelling suggestions with Snacks picker (also enhances z=)
+vim.keymap.set("n", "<leader>ss", function()
+  if Snacks and Snacks.picker and Snacks.picker.spelling then
+    Snacks.picker.spelling()
+  else
+    vim.cmd("normal! z=")
+  end
+end, { desc = "Spelling suggestions" })
+
+vim.keymap.set("n", "z=", function()
+  if Snacks and Snacks.picker and Snacks.picker.spelling then
+    Snacks.picker.spelling()
+  else
+    vim.cmd("normal! z=")
+  end
+end, { desc = "Spelling suggestions" })
 
 -- Typst code/text toggle
 vim.api.nvim_create_autocmd("FileType", {
