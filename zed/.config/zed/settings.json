@@ -1,22 +1,132 @@
 {
-  "autosave": "on_focus_change",
-  "base_keymap": "VSCode",
+  "cli_default_open_behavior": "existing_window",
+  "project_panel": {
+    "dock": "left",
+    "default_width": 240
+  },
+  "outline_panel": {
+    "dock": "left"
+  },
+  "collaboration_panel": {
+    "dock": "left"
+  },
+  "agent": {
+    "default_profile": "ask",
+    "default_model": {
+      "provider": "google",
+      "model": "gemini-2.5-flash",
+      "enable_thinking": true
+    },
+    "dock": "right",
+    "favorite_models": [],
+    "model_parameters": []
+  },
+  "git_panel": {
+    "dock": "right"
+  },
   "vim_mode": true,
-  "theme": "catppuccin-mocha",
-  "ui_font_size": 14,
-  "buffer_font_size": 13,
-  "telemetry": {
-    "diagnostics": false,
-    "metrics": false
+  "relative_line_numbers": "enabled",
+  "vim": {
+    "use_system_clipboard": "always",
+    "use_smartcase_search": true,
+    "use_multiline_find": true
   },
-  "terminal": {
-    "font_size": 12,
-    "blinking": "off"
+  "cursor_blink": false,
+  "current_line_highlight": "all",
+  "icon_theme": {
+    "mode": "light",
+    "light": "Zed (Default)",
+    "dark": "Zed (Default)"
   },
-  "cursor_blink": "off",
+  "ui_font_size": 16,
+  "buffer_font_size": 15,
+  "theme": {
+    "mode": "dark",
+    "light": "Gruvbox Light Hard",
+    "dark": "Gruvbox Dark"
+  },
+  "format_on_save": "on",
+  "autosave": "on_focus_change",
   "soft_wrap": "editor_width",
-  "preferred_line_length": 100,
-  "scrollbar": {
-    "show": "never"
+  "languages": {
+    "TypeScript": {
+      "language_servers": [
+        "vtsls",
+        "!typescript-language-server"
+      ],
+      "formatter": "language_server"
+    },
+    "Vue.js": {
+      "language_servers": [
+        "vue-language-server",
+        "vtsls"
+      ],
+      "formatter": "language_server"
+    },
+    "Ruby": {
+      "language_servers": [
+        "ruby-lsp"
+      ],
+      "formatter": "language_server",
+      "tab_size": 2
+    },
+    "SQL": {
+      "formatter": "language_server"
+    },
+    "Typst": {
+      "formatter": "language_server",
+      "soft_wrap": "preferred_line_length"
+    },
+    "Markdown": {
+      "soft_wrap": "preferred_line_length"
+    }
+  },
+  "lsp": {
+    "ruby-lsp": {
+      "initialization_options": {
+        "enabledFeatures": {
+          "codeActions": true,
+          "diagnostics": true,
+          "formatting": true,
+          "hover": true
+        }
+      }
+    },
+    "vue-language-server": {
+      "initialization_options": {
+        "vue": {
+          "hybridMode": true
+        }
+      }
+    }
+  },
+  "file_types": {
+    "Ruby": [
+      "rb",
+      "erb",
+      "Rakefile",
+      "Gemfile",
+      "Guardfile",
+      "config.ru"
+    ]
+  },
+  "language_models": {
+    "google": {
+      "model": "gemini-2.0-flash"
+    },
+    "ollama": {
+      "api_url": "http://localhost:11434"
+    }
+  },
+  "assistant": {
+    "default_model": {
+      "provider": "google",
+      "model": "gemini-2.0-flash"
+    },
+    "version": "2"
+  },
+  "edit_predictions": {
+    "provider": "zed",
+    "mode": "eager"
   }
 }
