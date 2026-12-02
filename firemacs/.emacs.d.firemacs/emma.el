@@ -406,35 +406,9 @@
                             (window-width . 0.5)))
       (message "Reporte EMMA generado"))))
 
-;;;; Menú rápido SPC ,
-
-(defvar emma-tools-map (make-sparse-keymap))
-(define-key emma-tools-map (kbd "t") #'emma-set-tsv-block)
-(define-key emma-tools-map (kbd "q") #'emma-mark-question)
-(define-key emma-tools-map (kbd "b") #'emma-mark-study-block)
-(define-key emma-tools-map (kbd "l") #'emma-locate-position)
-(define-key emma-tools-map (kbd "d") #'emma-clean-extra-lines)
-(define-key emma-tools-map (kbd "n") #'emma-normalize-chars)
-(define-key emma-tools-map (kbd "s") #'emma-remove-trailing-spaces)
-(define-key emma-tools-map (kbd "r") #'emma-report)
-
-(defvar-local emma-comma-enabled nil)
-(defvar emma-comma-map
-  (let ((map (make-sparse-keymap)))
-    (define-key map (kbd "SPC ,") emma-tools-map)
-    map))
-(defvar emma--comma-map-alist (list (cons 'emma-comma-enabled emma-comma-map)))
-(add-to-list 'emulation-mode-map-alists 'emma--comma-map-alist)
-
 (define-derived-mode emma-mode text-mode "Emma"
   "Major mode for Emma exam markup (*t/*s/*v/*q/*+/... lines)."
   (setq font-lock-defaults '(emma-font-lock-keywords))
-  (setq-local emma-comma-enabled t)
-  ;; Keep the SPC , menu out of insert state so SPC inserts normally.
-  (add-hook 'evil-insert-state-entry-hook
-            (lambda () (setq-local emma-comma-enabled nil)) nil t)
-  (add-hook 'evil-insert-state-exit-hook
-            (lambda () (setq-local emma-comma-enabled t)) nil t)
   (add-hook 'post-command-hook #'emma-entities--reveal-at-point nil t)
   (add-hook 'after-change-functions #'emma-entities--after-change nil t)
   (add-hook 'change-major-mode-hook #'emma-entities--clear nil t)

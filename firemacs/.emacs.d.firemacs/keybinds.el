@@ -620,26 +620,21 @@ When called from inside dired:
   "n G g" '(grove-graph :which-key "show graph")
   "n G p" '(grove-switch-profile :which-key "switch profile")
 
+  "," '(nil :which-key "emma tools")
+  ", t" '(emma-set-tsv-block :which-key "set TSV block")
+  ", q" '(emma-mark-question :which-key "mark question")
+  ", b" '(emma-mark-study-block :which-key "mark study block")
+  ", l" '(emma-locate-position :which-key "locate position")
+  ", d" '(emma-clean-extra-lines :which-key "clean extra lines")
+  ", n" '(emma-normalize-chars :which-key "normalize chars")
+  ", s" '(emma-remove-trailing-spaces :which-key "remove trailing spaces")
+  ", r" '(emma-report :which-key "reporte emma")
+
   ;; ── Misc ─────────────────────────────────────────────────────
   "SPC" '(execute-extended-command :which-key "M-x")
 
   ;; Buffer / Vterm digits (hidden from which-key)
   )
-
-;; ── Emma mode local menu ────────────────────────────────────────
-(general-create-definer emma-local-leader
-  :keymaps 'emma-mode-map)
-
-(emma-local-leader
-  ", e" '(nil :which-key "emma")
-  ", e t" '(emma-set-tsv-block :which-key "set TSV block")
-  ", e q" '(emma-mark-question :which-key "mark question")
-  ", e b" '(emma-mark-study-block :which-key "mark study block")
-  ", e l" '(emma-locate-position :which-key "locate position")
-  ", e d" '(emma-clean-extra-lines :which-key "clean extra lines")
-  ", e n" '(emma-normalize-chars :which-key "normalize chars")
-  ", e s" '(emma-remove-trailing-spaces :which-key "remove trailing spaces")
-  ", e r" '(emma-report :which-key "reporte emma"))
 
 (which-key-add-key-based-replacements
   "SPC ," "emma tools"
