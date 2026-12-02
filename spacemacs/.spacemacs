@@ -631,13 +631,16 @@ before packages are loaded."
           gptel-context-restrict-to-project-files nil
           gptel-track-media t
           gptel-expert-commands t
+          gptel--system-message
+          "You are a local writing assistant inside Emacs. The request may include a 'Request context:' section containing file contents. Treat that context as directly visible to you. Never claim that you cannot access local files when context is present. Use and quote the context when asked."
           gptel-backend
           (gptel-make-ollama "Ollama"
             :host "localhost:11434"
             :stream t
             :request-params '(:options (:num_ctx 8192))
             :models '(qwen2.5-coder:3b))
-          gptel-model 'qwen2.5-coder:3b))
+          gptel-model 'qwen2.5-coder:3b)
+    (setf (alist-get 'default gptel-directives) gptel--system-message))
 
   (with-eval-after-load 'ellama
     (require 'llm-ollama)
