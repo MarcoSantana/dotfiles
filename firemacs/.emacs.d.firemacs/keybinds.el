@@ -449,6 +449,7 @@ When called from inside dired:
   "f R" '(consult-ripgrep :which-key "search files (ripgrep)")
   "f s" '(save-buffer :which-key "save buffer")
   "f o" '(other-frame :which-key "other frame")
+  "f w" '(my/writing-open-workspace :which-key "open writing hub")
 
   "z" '(nil :which-key "zen writing")
   "z z" '(my/writing-zen-mode :which-key "toggle zen mode")

@@ -93,7 +93,7 @@ too. Markdown export uses built-in =ox-md=.
 
 Other useful keys already present: =SPC t i= (interactive spellcheck),
 =SPC t b= (whole-buffer spellcheck), =SPC t L= (Spanish/English),
-=SPC f r= (recent files), =SPC n c= (Org capture).
+=SPC f r= (recent files), =SPC f w= (writing hub), =SPC n c= (Org capture).
 
 * Comfort
 
