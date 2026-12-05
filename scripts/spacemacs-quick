@@ -34,9 +34,12 @@ ensure_daemon() {
 
 ensure_daemon
 
+# Apply the theme separately.  `emacsclient --eval' treats every later FILE
+# argument as Lisp, so it cannot be combined with the files we want to open.
+emacsclient -s "$SOCKET" -u --eval "$THEME_EXPR" >/dev/null 2>&1 || true
+
 if [ -t 0 ] && [ -t 1 ]; then
-  exec emacsclient -t -s "$SOCKET" --eval "$THEME_EXPR" -- "$@"
+  exec emacsclient -t -s "$SOCKET" -- "$@"
 else
-  exec emacsclient -c -s "$SOCKET" -F '((fullscreen . nil))' \
-    --eval "$THEME_EXPR" -- "$@"
+  exec emacsclient -c -s "$SOCKET" -F '((fullscreen . nil))' -- "$@"
 fi
