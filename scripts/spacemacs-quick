@@ -1,0 +1,42 @@
+#!/usr/bin/env bash
+#
+# spacemacs-quick — Open Spacemacs instantly through the existing daemon.
+#
+# - Reuses the `spacemacs` daemon (starts it with ~/.emacs.d.spacemacs if needed)
+# - Uses a terminal frame by default (safe as $EDITOR)
+# - Falls back to a normal GUI frame when no TTY is available
+# - Never fullscreen
+# - Ensures the spacemacs-dark theme is active
+#
+set -euo pipefail
+
+SOCKET="spacemacs"
+EMACS_DIR="$HOME/.emacs.d.spacemacs"
+THEME_EXPR='(progn (mapc (function disable-theme) (copy-sequence custom-enabled-themes)) (load-theme (quote spacemacs-dark) t))'
+
+ensure_daemon() {
+  if emacsclient -s "$SOCKET" --eval 't' >/dev/null 2>&1; then
+    return 0
+  fi
+
+  emacs --init-directory "$EMACS_DIR" --daemon="$SOCKET" >/dev/null 2>&1 || true
+
+  for _ in {1..50}; do
+    if emacsclient -s "$SOCKET" --eval 't' >/dev/null 2>&1; then
+      return 0
+    fi
+    sleep 0.1
+  done
+
+  echo "spacemacs-quick: failed to start the Spacemacs daemon" >&2
+  return 1
+}
+
+ensure_daemon
+
+if [ -t 0 ] && [ -t 1 ]; then
+  exec emacsclient -t -s "$SOCKET" --eval "$THEME_EXPR" -- "$@"
+else
+  exec emacsclient -c -s "$SOCKET" -F '((fullscreen . nil))' \
+    --eval "$THEME_EXPR" -- "$@"
+fi

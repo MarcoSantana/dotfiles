@@ -137,6 +137,11 @@ alias cat="bat"
 # Args are appended, so `firemacs somefile.org` opens that file.
 alias firemacs='emacs -nw --init-directory "$HOME/.emacs.d.firemacs"'
 
+# Spacemacs through the existing daemon; also the default CLI editor.
+alias spacemacs='spacemacs-quick'
+export EDITOR='spacemacs-quick'
+export VISUAL="$EDITOR"
+
 # fastfetch on start
 fastfetch
 

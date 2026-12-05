@@ -29,6 +29,7 @@ theme-switch                          # set colors after first Hyprland login
 | `install-hyprland-stack.sh` | Desktop stack from PPA for live systems with existing DM |
 | `emacs-daemons.sh` | Install/manage Emacs flavor daemons (doom/spacemacs/firemacs) |
 | `emacs-manager` | Gum TUI for Emacs flavor management |
+| `spacemacs-quick` | Open Spacemacs via the existing daemon (terminal or normal GUI, `spacemacs-dark`) |
 | `idle-guard.sh` | Media-aware DPMS/lock guard (used by hypridle) |
 | `terminal.sh` | Consolidates terminal tool APT install |
 | `zsh-fzf.sh` | ZSH + FZF setup |
@@ -77,6 +78,10 @@ emacs/   firemacs/ git/    helix/    i3/      profile/ spacemacs/ tmux/  yazi/  
 - **spacemacs**: `~/.spacemacs` — gleam layer
 - **firemacs**: `~/.emacs.d.firemacs` — gleam-ts-mode + eglot-ensure
 - **neomacs**: GPU-powered Emacs (Rust) reusing the firemacs config — `emacs-neomacs.service`
+
+Quick Spacemacs: `spacemacs-quick [files...]` (or the `spacemacs` alias). It reuses the
+existing daemon, opens a terminal frame when possible, never fullscreen, and ensures
+`spacemacs-dark`. `$EDITOR` and `$VISUAL` default to it.
 
 ### Spelling & Grammar (firemacs + neomacs)
 

@@ -33,7 +33,8 @@ bindkey -e
 export NVM_DIR="$HOME/.nvm"
 [ -s "$NVM_DIR/nvm.sh" ] && source "$NVM_DIR/nvm.sh"
 export DOCKER_HOST="unix:///run/user/1000/podman/podman.sock"
-export EDITOR='nvim'
+export EDITOR='spacemacs-quick'
+export VISUAL="$EDITOR"
 
 # 6. Modern Aliases
 alias ls="eza --icons --group-directories-first"
@@ -43,6 +44,8 @@ alias cat="bat"
 # Firemacs (Firebat config) in the terminal, real GNU Emacs (not neomacs).
 # Args are appended, so `firemacs somefile.org` opens that file.
 alias firemacs='emacs -nw --init-directory "$HOME/.emacs.d.firemacs"'
+# Spacemacs through the existing daemon.
+alias spacemacs='spacemacs-quick'
 # # 1. Oh My Zsh Core
 # export ZSH="$HOME/.oh-my-zsh"
 # ZSH_THEME="robbyrussell"

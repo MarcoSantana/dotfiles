@@ -738,6 +738,9 @@ fi
 if [[ ! -L "$HOME/.local/bin/emacs-manager" ]]; then
   ln -sf "$DOTFILES/scripts/emacs-manager" "$HOME/.local/bin/emacs-manager" && ok "  ✓ emacs-manager → ~/.local/bin/emacs-manager"
 fi
+if [[ ! -L "$HOME/.local/bin/spacemacs-quick" ]]; then
+  ln -sf "$DOTFILES/scripts/spacemacs-quick" "$HOME/.local/bin/spacemacs-quick" && ok "  ✓ spacemacs-quick → ~/.local/bin/spacemacs-quick"
+fi
 if [[ ! -L "$HOME/.local/bin/vm-quick" ]]; then
   ln -sf "$DOTFILES/scripts/vm-quick.sh" "$HOME/.local/bin/vm-quick" && ok "  ✓ vm-quick → ~/.local/bin/vm-quick"
 fi
